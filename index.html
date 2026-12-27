@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Guitar Dynamic Trainer</title>
+<style>
+:root{--ink:#172033;--muted:#687386;--line:#e4e9f1;--blue:#315efb;--bg:#f5f7fb;--card:#fff;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:25px;margin:0 0 5px;letter-spacing:-.6px}.sub{color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:11px;color:var(--muted);background:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:15px;box-shadow:0 8px 24px #1b315008}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:12px;padding:12px 16px;font-weight:650;font-size:14px;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#edf1f8;color:#27334a}.danger{background:#fff0f0;color:#b42318}
+button:disabled{opacity:.45;cursor:not-allowed}.live{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.big{font-size:clamp(58px,15vw,90px);font-weight:800;letter-spacing:-5px;line-height:1}.db{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}.unit{font-size:12px;color:var(--muted);font-weight:500}
+.state{font-size:12px;color:var(--muted);margin-top:8px}.meter{height:13px;border-radius:20px;background:#edf0f5;overflow:hidden;margin:17px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#5c8bff,#1a9a70);border-radius:20px;transition:width .08s}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.step{text-align:center;border-radius:9px;padding:9px 2px;background:#f0f3f8;color:#657084;font-weight:700;font-size:13px}.step.active{background:#dce8ff;color:#1745c5;outline:2px solid #6d91ff}
+.target{display:flex;align-items:center;justify-content:space-between;gap:10px}.target strong{font-size:25px}.small{font-size:12px;color:var(--muted);line-height:1.5}
+label{font-size:13px;font-weight:650;display:block;margin-bottom:7px}input[type=range]{width:100%;accent-color:var(--blue)}select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:#f7f9fc;border-radius:12px;padding:11px}.metric b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}.notice{background:#fff8e8;border:1px solid #f3dfae;border-radius:12px;padding:12px;font-size:12px;line-height:1.55;color:#71521a;margin-top:14px}
+footer{text-align:center;color:#8a94a5;font-size:11px;margin:20px 0}
+@media(min-width:600px){main{padding-top:35px}.card{padding:22px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>Guitar Dynamic Trainer</h1><div class="sub">Luyện kiểm soát sắc thái · Guitar cổ điển</div></div><span class="pill">MIC LIVE</span></div>
+  <section class="card">
+    <div class="live">
+      <div><div class="big" id="level">—</div><div class="state" id="status">Nhấn “Bắt đầu đo” và cho phép micro.</div></div>
+      <div style="text-align:right"><div class="db" id="db">—</div><div class="unit">dBFS · mức tín hiệu</div></div>
+    </div>
+    <div class="meter"><div class="fill" id="bar"></div></div>
+    <div class="scale" id="scale">
+      <div class="step" data-l="pp">pp</div><div class="step" data-l="p">p</div><div class="step" data-l="mp">mp</div><div class="step" data-l="mf">mf</div><div class="step" data-l="f">f</div><div class="step" data-l="ff">ff</div>
+    </div>
+    <div class="actions"><button class="primary" id="start">Bắt đầu đo</button><button class="secondary" id="stop" disabled>Dừng</button><button class="secondary" id="reset">Đặt lại đỉnh</button></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="metric"><span>Mức trung bình phiên</span><b id="avg">—</b></div>
+      <div class="metric"><span>Mức đỉnh</span><b id="peak">—</b></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="target"><div><div class="sub">MỤC TIÊU LUYỆN TẬP</div><strong id="targetName">mf</strong></div><span class="pill" id="targetHint">Chọn sắc thái</span></div>
+    <div class="actions" id="targets">
+      <button class="secondary" data-target="pp">pp</button><button class="secondary" data-target="p">p</button><button class="secondary" data-target="mp">mp</button><button class="primary" data-target="mf">mf</button><button class="secondary" data-target="f">f</button><button class="secondary" data-target="ff">ff</button>
+    </div>
+    <p class="small" id="feedback">Chọn một sắc thái, sau đó chơi một nốt hoặc câu nhạc ổn định để so sánh với vùng mục tiêu.</p>
+    <hr>
+    <label for="sensitivity">Độ nhạy hiển thị</label>
+    <input id="sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1">
+    <div class="small">Tăng độ nhạy nếu vạch đo ít thay đổi; giảm nếu vạch nhảy quá mạnh. Điều chỉnh này chỉ ảnh hưởng thang hiển thị, không thay đổi âm thanh.</div>
+  </section>
+  <section class="card">
+    <strong>Hiệu chuẩn theo cây đàn và vị trí đặt iPhone</strong>
+    <p class="small">Để phân biệt sáu mức động, hãy đặt điện thoại cố định, chọn cùng một khoảng cách và cùng hướng micro. Chơi lần lượt pp → ff, sau đó điều chỉnh các ngưỡng bên dưới theo kết quả thực tế.</p>
+    <div id="thresholds"></div>
+    <div class="actions"><button class="secondary" id="defaults">Khôi phục ngưỡng mẫu</button></div>
+  </section>
+  <div class="notice"><b>Lưu ý về phép đo:</b> trình duyệt không cung cấp phép đo dBA đã hiệu chuẩn từ micro iPhone. Ứng dụng này hiển thị mức tín hiệu tương đối (dBFS), phù hợp để so sánh các lần chơi trong cùng một thiết lập; không phải máy đo SPL chuyên dụng. Hãy tắt AGC/điều chỉnh âm lượng tự động nếu thiết bị hoặc trình duyệt cho phép. Kết quả có thể khác khi đổi iPhone, khoảng cách, phòng hoặc hướng micro.</div>
+  <footer>Guitar Dynamic Trainer · Xử lý âm thanh trực tiếp trên thiết bị</footer>
+</main>
+<script>
+const labels=['pp','p','mp','mf','f','ff'];
+// Relative dBFS thresholds, intentionally adjustable; these are not dBA/SPL.
+const defaults=[-48,-40,-32,-24,-16];
+let limits=[...defaults], target='mf', stream=null, ctx=null, analyser=null, raf=0, peak=-120, sum=0, count=0, smooth=-120;
+const $=id=>document.getElementById(id);
+function levelFor(v){let i=limits.findIndex(t=>v<t);return i<0?'ff':labels[i]}
+function renderScale(l){document.querySelectorAll('.step').forEach(x=>x.classList.toggle('active',x.dataset.l===l))}
+function renderThresholds(){ $('thresholds').innerHTML=''; const names=['pp / p','p / mp','mp / mf','mf / f','f / ff']; limits.forEach((v,i)=>{let wrap=document.createElement('div');wrap.style.margin='13px 0';wrap.innerHTML=`<label>${names[i]} <span style="float:right;color:#687386;font-variant-numeric:tabular-nums" id="val${i}">${v} dBFS</span></label><input aria-label="Ngưỡng ${names[i]}" type="range" min="-75" max="-3" step="1" value="${v}">`;let input=wrap.querySelector('input');input.addEventListener('input',()=>{limits[i]=+input.value;$('val'+i).textContent=input.value+' dBFS';limits.sort((a,b)=>a-b);renderThresholds()});$('thresholds').appendChild(wrap)})}
+renderThresholds();
+document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{target=b.dataset.target;$('targetName').textContent=target;document.querySelectorAll('[data-target]').forEach(x=>x.className=x.dataset.target===target?'primary':'secondary');updateFeedback(levelFor(smooth))});
+function updateFeedback(l){let a=labels.indexOf(l),b=labels.indexOf(target);let msg=a===b?'Đúng vùng mục tiêu. Giữ âm thanh ổn định và đẹp.':a<b?'Âm thanh đang nhẹ hơn mục tiêu.':'Âm thanh đang mạnh hơn mục tiêu.';$('feedback').textContent=msg;$('targetHint').textContent=a===b?'Đúng mục tiêu':a<b?'Cần tăng lực':'Cần giảm lực'}
+function fmt(v){return Number.isFinite(v)?v.toFixed(1)+' dBFS':'—'}
+async function start(){try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();analyser=ctx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.15;ctx.createMediaStreamSource(stream).connect(analyser);$('start').disabled=true;$('stop').disabled=false;$('status').textContent='Đang nghe micro · giữ iPhone cố định';loop()}catch(e){$('status').textContent='Không mở được micro. Hãy cấp quyền micro và mở trang bằng HTTPS trong Safari.'}}
+function loop(){let data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);let s=0;for(let x of data)s+=x*x;let rms=Math.sqrt(s/data.length);let db=20*Math.log10(Math.max(rms,1e-7));smooth=smooth===-120?db:smooth*.72+db*.28;let sensitivity=+$('sensitivity').value;let shown=Math.max(-60,Math.min(0,smooth+(sensitivity-1)*12));let l=levelFor(shown);$('level').textContent=l;$('db').textContent=fmt(shown);$('bar').style.width=((shown+60)/60*100)+'%';renderScale(l);updateFeedback(l);peak=Math.max(peak,shown);sum+=shown;count++;$('peak').textContent=fmt(peak);$('avg').textContent=fmt(sum/count);raf=requestAnimationFrame(loop)}
+function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();stream=null;ctx=null;$('start').disabled=false;$('stop').disabled=true;$('status').textContent='Đã dừng đo.'}
+$('start').onclick=start;$('stop').onclick=stop;$('reset').onclick=()=>{peak=-120;sum=0;count=0;$('peak').textContent='—';$('avg').textContent='—'};
+$('defaults').onclick=()=>{limits=[...defaults];renderThresholds()};
+if(!navigator.mediaDevices?.getUserMedia){$('start').disabled=true;$('status').textContent='Trình duyệt này không hỗ trợ truy cập micro.'}
+</script>
+</body></html>
